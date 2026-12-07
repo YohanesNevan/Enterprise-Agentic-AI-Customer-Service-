@@ -13,7 +13,7 @@ Target: TRD §14.5 Minggu 1-5, profil LOCAL. Stack: FastAPI + Postgres/pgvector 
 ## Identitas Kelompok & Tautan Aplikasi
 - **Kelompok:** `enagent-1` — Yohanes Nevan (`YohanesNevan`), Andriano (`EmperorGinzz01` / `EchoGinDev`), Efrant Emmanuel G. (`EfrantEmmanuelG`)
 - **Frontend (Vercel):** `https://enterprise-agentic-ai-customer-serv.vercel.app/`
-- **Backend Deploy Blueprint (Render + PostgreSQL):** [render.yaml](render.yaml) & panduan lengkap + akun demo 8 peran di [docs/DEPLOY_ONLINE.md](docs/DEPLOY_ONLINE.md)
+- **Backend Deployment (Infrastruktur V-TEKI / Docker + PostgreSQL):** [Dockerfile](Dockerfile) & panduan handover + akun demo 8 peran di [docs/DEPLOY_ONLINE.md](docs/DEPLOY_ONLINE.md)
 - **Arsitektur Sistem Menyeluruh:** [docs/system-architecture.md](docs/system-architecture.md)
 - **Skenario Demo End-to-End & Bukti AI:** [docs/DEMO_SCENARIO.md](docs/DEMO_SCENARIO.md)
 
@@ -36,6 +36,7 @@ Target: TRD §14.5 Minggu 1-5, profil LOCAL. Stack: FastAPI + Postgres/pgvector 
 | 13 | **Quality Assurance (QA)** | **Lengkap** | Sampling kasus, rubrik evaluasi 8 dimensi berbasis bukti transkrip sumber (*evaluation provenance*), pelacakan temuan & tindak lanjut (`qa_db.py`, `QA.jsx`, `test_unit12_qa_workspace.py`). |
 | 14 | **Analitik & Manajemen** | **Lengkap** | Dashboard KPI eksekutif berbasis periode, AI Containment Rate, denominator jujur, dan ekspor CSV sesuai filter (`analytics_db.py`, `Analytics.jsx`). |
 | 15 | **Keamanan & Audit** | **Lengkap** | RBAC deny-by-default 8 peran + `ai_agent`, `RBAC-05` (admin diblokir dari konten percakapan/bukti/audit), Dual-Custody Approval SHA-256 (`RBAC-02`), dan Audit Trail hash-chain SHA-256 terverifikasi (`GET /v1/audit/verify`). |
+
 ## Aturan FRD/TRD yang ditegakkan di kode
 - BR-CASE-09: AI usul HIGH/CRITICAL → `severity_confirmed=null`
 - BR-CASE-05: close ditolak + sebutkan butir kurang
@@ -71,7 +72,7 @@ docker compose logs -f api
 `DATABASE_URL` di `.env` otomatis dipakai. PostgreSQL wajib aktif; aplikasi berhenti dengan pesan koneksi yang jelas bila database tidak tersedia. SQLite hanya dipakai oleh rangkaian tes yang mengatur URL sendiri.
 
 ## Deploy demo cloud
-Panduan deploy backend **Render (Docker + PostgreSQL)** dan penyambungan ke **Vercel** (`API_ORIGIN` + perbaikan `web-workspace/api/proxy.js`) tersedia di [docs/DEPLOY_ONLINE.md](docs/DEPLOY_ONLINE.md) dan [render.yaml](render.yaml). Profil cloud Docker Compose alternatif tersedia di [DEPLOY_CLOUD.md](DEPLOY_CLOUD.md).
+Panduan deploy backend **Docker + PostgreSQL pada infrastruktur V-TEKI** dan penyambungan ke **Vercel** (`API_ORIGIN` + perbaikan `web-workspace/api/proxy.js`) tersedia di [docs/DEPLOY_ONLINE.md](docs/DEPLOY_ONLINE.md). Profil Docker Compose + Caddy HTTPS alternatif juga tersedia di [DEPLOY_CLOUD.md](DEPLOY_CLOUD.md).
 
 ## Troubleshooting 404
 - URL yang benar: backend `http://localhost:8000/` (landing info), `http://localhost:8000/docs`, `http://localhost:8000/healthz`;
