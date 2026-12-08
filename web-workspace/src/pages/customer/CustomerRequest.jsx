@@ -82,8 +82,8 @@ export default function CustomerRequest() {
     return (
       <section className="customer-work-page customer-request-page">
         <div className="card" style={{ maxWidth: '640px', margin: '2rem auto', textAlign: 'center', padding: '2.5rem 2rem' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem', fontSize: '24px' }}>✓</div>
-          <span className="customer-request-state" style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>PENGADUAN DITERIMA</span>
+          <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--success-soft, #dcfce7)', color: 'var(--success-ink, #16a34a)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem', fontSize: '24px' }}>✓</div>
+          <span className="customer-request-state" style={{ background: 'var(--info-soft, #e0f2fe)', color: 'var(--info-ink, #0369a1)', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>PENGADUAN DITERIMA</span>
           <h2 style={{ margin: '1rem 0 0.5rem', fontSize: '1.5rem', fontWeight: 700 }}>Nomor Tiket: {successTicket.customer_reference || successTicket.ticket_id}</h2>
           <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginBottom: '1.5rem' }}>
             Pengaduan resmi Anda telah tercatat dalam sistem dengan estimasi SLA penanganan prioritas.
@@ -95,7 +95,7 @@ export default function CustomerRequest() {
             )}
             <p style={{ margin: '0.25rem 0' }}><strong>Status:</strong> Sedang Dalam Antrean Penanganan</p>
             {uploadedEvidence && (
-              <p style={{ margin: '0.25rem 0', color: '#027a48' }}>
+              <p style={{ margin: '0.25rem 0', color: 'var(--success-ink, #027a48)' }}>
                 <strong>Bukti Terunggah:</strong> {uploadedEvidence.original_filename} (SHA-256: {String(uploadedEvidence.sha256_hash || '').slice(0, 12)}…)
               </p>
             )}

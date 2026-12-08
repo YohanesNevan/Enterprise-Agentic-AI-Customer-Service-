@@ -50,8 +50,8 @@ export default function ConversationWorkbench({ role, session }) {
           {d.handoff_package && (
             <Card title="📦 Paket Konteks Eskalasi Petugas (Handoff Context Package)" sub="Ringkasan otomatis dari Agentic AI untuk panduan petugas (Slide 20 Panduan Mitra)" wide>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-                <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <h4 style={{ margin: '0 0 8px', color: '#1e293b', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ background: 'var(--bg-subtle, #f8fafc)', padding: '14px', borderRadius: '8px', border: '1px solid var(--line, #e2e8f0)' }}>
+                  <h4 style={{ margin: '0 0 8px', color: 'var(--ink, #1e293b)', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     👤 Profil & Status Nasabah
                   </h4>
                   <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -62,25 +62,25 @@ export default function ConversationWorkbench({ role, session }) {
                   </div>
                 </div>
 
-                <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <h4 style={{ margin: '0 0 8px', color: '#1e293b', fontSize: '14px' }}>
+                <div style={{ background: 'var(--bg-subtle, #f8fafc)', padding: '14px', borderRadius: '8px', border: '1px solid var(--line, #e2e8f0)' }}>
+                  <h4 style={{ margin: '0 0 8px', color: 'var(--ink, #1e293b)', fontSize: '14px' }}>
                     🧠 Analisis & Kronologi Masalah (AI)
                   </h4>
-                  <p style={{ margin: '0 0 8px', fontSize: '13px', lineHeight: 1.5, color: '#334155' }}>
+                  <p style={{ margin: '0 0 8px', fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-soft, #334155)' }}>
                     <strong>Keluhan Awal:</strong> "{d.handoff_package.summary}"
                   </p>
                   {d.handoff_package.last_message && d.handoff_package.last_message !== d.handoff_package.summary && (
-                    <p style={{ margin: '0 0 8px', fontSize: '12px', lineHeight: 1.4, color: '#64748b' }}>
+                    <p style={{ margin: '0 0 8px', fontSize: '12px', lineHeight: 1.4, color: 'var(--muted, #64748b)' }}>
                       <strong>Pesan Terakhir:</strong> "{d.handoff_package.last_message}"
                     </p>
                   )}
-                  <div style={{ fontSize: '12px', color: '#64748b' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>
                     <strong>Intensi Terdeteksi:</strong> <code>{d.handoff_package.intent_code}</code> ({Math.round((d.handoff_package.confidence || 0.85) * 100)}%)
                   </div>
                 </div>
 
-                <div style={{ background: '#eff6ff', padding: '14px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
-                  <h4 style={{ margin: '0 0 8px', color: '#1e40af', fontSize: '14px' }}>
+                <div style={{ background: 'var(--brand-soft, #eff6ff)', padding: '14px', borderRadius: '8px', border: '1px solid var(--brand-accent, #bfdbfe)' }}>
+                  <h4 style={{ margin: '0 0 8px', color: 'var(--info-ink, #1e40af)', fontSize: '14px' }}>
                     🛠️ Riwayat Tindakan AI (Tools)
                   </h4>
                   {d.handoff_package.tools_called?.length ? (
@@ -92,12 +92,12 @@ export default function ConversationWorkbench({ role, session }) {
                       ))}
                     </div>
                   ) : (
-                    <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>Tidak ada tools otomatis yang dijalankan.</div>
+                    <div style={{ fontSize: '12px', color: 'var(--muted, #64748b)', marginBottom: '8px' }}>Tidak ada tools otomatis yang dijalankan.</div>
                   )}
-                  <h4 style={{ margin: '8px 0 4px', color: '#1e40af', fontSize: '13px' }}>
+                  <h4 style={{ margin: '8px 0 4px', color: 'var(--info-ink, #1e40af)', fontSize: '13px' }}>
                     💡 Rekomendasi Tindakan untuk Petugas:
                   </h4>
-                  <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, color: '#1e3a8a', fontWeight: 600 }}>
+                  <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink, #1e3a8a)', fontWeight: 600 }}>
                     {d.handoff_package.recommended_action}
                   </p>
                 </div>

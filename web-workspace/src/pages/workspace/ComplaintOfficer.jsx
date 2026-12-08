@@ -147,9 +147,9 @@ export function ComplaintOfficer({ role }) {
 
       <Err e={e} onClose={() => setE(null)} />
       {success && (
-        <div style={{ background: '#ecfdf3', border: '1px solid #a6f4c5', borderRadius: 8, padding: '12px 16px', color: '#027a48', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ background: 'var(--success-soft, #ecfdf3)', border: '1px solid var(--success, #a6f4c5)', borderRadius: 8, padding: '12px 16px', color: 'var(--success-ink, #027a48)', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span><strong>Berhasil:</strong> {success}</span>
-          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#027a48', fontWeight: 'bold' }} onClick={() => setSuccess(null)}>×</button>
+          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--success-ink, #027a48)', fontWeight: 'bold' }} onClick={() => setSuccess(null)}>×</button>
         </div>
       )}
 
@@ -205,7 +205,7 @@ export function ComplaintOfficer({ role }) {
                       </td>
                       <td style={{ padding: '10px 8px' }}>{c.customer_id || 'Anonim'}</td>
                       <td style={{ padding: '10px 8px' }}>
-                        <span style={{ background: '#f2f4f7', padding: '2px 6px', borderRadius: 4, fontSize: '0.75rem' }}>
+                        <span style={{ background: 'var(--bg-subtle, #f2f4f7)', color: 'var(--ink, inherit)', padding: '2px 6px', borderRadius: 4, fontSize: '0.75rem' }}>
                           {c.category}
                         </span>
                       </td>
@@ -263,12 +263,12 @@ export function ComplaintOfficer({ role }) {
                       <td style={{ padding: '10px 8px', fontFamily: 'monospace' }}>{esc.escalation_id}</td>
                       <td style={{ padding: '10px 8px' }}>{esc.object_type}</td>
                       <td style={{ padding: '10px 8px', fontWeight: 600 }}>{esc.object_id}</td>
-                      <td style={{ padding: '10px 8px', color: '#b42318' }}><strong>{esc.trigger_type}</strong></td>
+                      <td style={{ padding: '10px 8px', color: 'var(--danger-ink, #b42318)' }}><strong>{esc.trigger_type}</strong></td>
                       <td style={{ padding: '10px 8px' }}>
                         {esc.acknowledged_by ? (
-                          <span style={{ color: '#16794b' }}>Diterima oleh {esc.acknowledged_by}</span>
+                          <span style={{ color: 'var(--success-ink, #16794b)' }}>Diterima oleh {esc.acknowledged_by}</span>
                         ) : (
-                          <span style={{ color: '#b42318', fontWeight: 600 }}>Menunggu Konfirmasi</span>
+                          <span style={{ color: 'var(--danger-ink, #b42318)', fontWeight: 600 }}>Menunggu Konfirmasi</span>
                         )}
                       </td>
                       <td style={{ padding: '10px 8px', color: 'var(--text-secondary)' }}>
@@ -304,7 +304,7 @@ export function ComplaintOfficer({ role }) {
               <div><strong>Severity:</strong> <Sev s={selectedCase.severity_proposed || 'MEDIUM'} /></div>
               <div>
                 <strong>Ringkasan Masalah / Laporan:</strong>
-                <p style={{ margin: '6px 0 0', padding: 10, background: '#f9fafb', borderRadius: 6, border: '1px solid #eaecf0', color: 'var(--text-primary)' }}>
+                <p style={{ margin: '6px 0 0', padding: 10, background: 'var(--bg-subtle, #f9fafb)', borderRadius: 6, border: '1px solid var(--line, #eaecf0)', color: 'var(--text-primary)' }}>
                   {selectedCase.description || 'Tidak ada deskripsi rinci yang tercantum.'}
                 </p>
               </div>
@@ -317,7 +317,7 @@ export function ComplaintOfficer({ role }) {
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
                     {caseEvidence.map((ev) => (
-                      <div key={ev.evidence_id} style={{ padding: 10, borderRadius: 6, border: '1px solid #eaecf0', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div key={ev.evidence_id} style={{ padding: 10, borderRadius: 6, border: '1px solid var(--line, #eaecf0)', background: 'var(--bg-subtle, #f8fafc)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 600 }}>{ev.original_filename}</span>
                           <StateBadge s={ev.adjudication_state || ev.state} />

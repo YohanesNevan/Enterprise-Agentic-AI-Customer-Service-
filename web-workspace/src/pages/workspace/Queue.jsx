@@ -323,7 +323,7 @@ export default function Queue({ role }) {
                           <td>
                             <div style={{ fontWeight: 600 }}>{labelReason(q.reason_code)}</div>
                             {q.intent_code && (
-                              <div style={{ fontSize: 11, color: '#2563eb' }}>Topik: {q.intent_code}</div>
+                              <div style={{ fontSize: 11, color: 'var(--info-ink, #2563eb)' }}>Topik: {q.intent_code}</div>
                             )}
                             {q.summary_snippet && (
                               <div

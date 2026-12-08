@@ -190,11 +190,11 @@ export default function Analytics({ role }) {
                 </div>
                 <div style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
                   <div style={{ fontSize: 12, color: 'var(--muted)' }}>Selesai oleh AI</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#027a48' }}>{conv.ai_contained}</div>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--success-ink, #027a48)' }}>{conv.ai_contained}</div>
                 </div>
                 <div style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)' }}>
                   <div style={{ fontSize: 12, color: 'var(--muted)' }}>Dialihkan ke Agen</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#b54708' }}>{conv.handed_off}</div>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--amber-ink, #b54708)' }}>{conv.handed_off}</div>
                 </div>
               </div>
               {channelRows.length === 0 ? (
