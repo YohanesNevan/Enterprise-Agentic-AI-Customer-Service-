@@ -54,9 +54,27 @@ export default function App() {
   const [authError, setAuthError] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [navCollapsed, setNavCollapsed] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('eaics_theme')
+      return saved === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
   const menuButtonRef = useRef(null)
   const navRef = useRef(null)
   const menuWasOpen = useRef(false)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+    try {
+      localStorage.setItem('eaics_theme', theme)
+    } catch {
+      // ignore storage failures
+    }
+  }, [theme])
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   useEffect(() => {
     const sync = () => { setPath(window.location.pathname); setMenuOpen(false) }
     window.addEventListener('popstate', sync)
@@ -149,6 +167,32 @@ export default function App() {
           </div>
         </div>
         <div className="header-trailing">
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+          >
+            {theme === 'dark' ? (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2" x2="12" y2="4.5" />
+                <line x1="12" y1="19.5" x2="12" y2="22" />
+                <line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+                <line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+                <line x1="2" y1="12" x2="4.5" y2="12" />
+                <line x1="19.5" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+                <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
           <span className="vteki-pill-dark"><span className="environment-dot" aria-hidden="true" />{session ? 'LIVE SESSION' : 'PUBLIC PORTAL'}</span>
           <span className="vteki-pill-soft">{customerShell ? 'PORTAL NASABAH' : (role || 'WORKSPACE').replaceAll('_', ' ').toUpperCase()}</span>
           {session && (

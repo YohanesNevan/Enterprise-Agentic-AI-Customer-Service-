@@ -1,0 +1,671 @@
+/* ==========================================================================
+   Theme Toggle Button (Sun / Crescent Moon) & Dark Mode Overrides
+   Loaded last in app.css so every page, modal, table, and chat surface adapts
+   cleanly when <html data-theme="dark"> is active.
+   ========================================================================== */
+
+.theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: #7c3aed;
+  background: #ffffff;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.theme-toggle-btn:hover {
+  color: #6d28d9;
+  border-color: #8b5cf6;
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.theme-toggle-btn svg {
+  display: block;
+  transition: transform .22s ease;
+}
+.theme-toggle-btn:hover svg {
+  transform: rotate(12deg);
+}
+
+/* Smooth transition for main surfaces */
+html[data-theme] body,
+html[data-theme] .product-header,
+html[data-theme] .product-footer,
+html[data-theme] .card,
+html[data-theme] .customer-auth,
+html[data-theme] .chat-container-card,
+html[data-theme] .chat-history-panel {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+/* ==========================================================================
+   Dark Theme Tokens — Deep V-TEKI Navy Slate
+   ========================================================================== */
+:root[data-theme='dark'] {
+  color: #f1f5f9;
+  background: #0b1220;
+
+  --canvas: #0b1220;
+  --paper: #111c2e;
+  --surface: #111c2e;
+  --surface-alt: #182740;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #22334d;
+  --line-strong: #334a6b;
+
+  --brand: #1e3a5f;
+  --brand-strong: #2563eb;
+  --brand-soft: rgba(56, 189, 248, 0.14);
+  --brand-accent: #60a5fa;
+  --electric-blue: #38bdf8;
+  --vteki-teal: #2dd4bf;
+
+  --sidebar: #070e1a;
+  --sidebar-soft: #112036;
+  --sidebar-border: #192b46;
+  --sidebar-text: #a5b8d1;
+  --sidebar-active: #38bdf8;
+
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --amber-ink: #fde68a;
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.16);
+  --success-ink: #6ee7b7;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.18);
+  --danger-ink: #fca5a5;
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.16);
+  --info-ink: #7dd3fc;
+
+  /* Legacy alias tokens used in ComplaintOfficer, SLA, and CustomerRequest */
+  --border: #22334d;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --bg-subtle: #182740;
+  --surface-muted: #182740;
+
+  --shadow-soft: 0 6px 22px rgba(2, 6, 23, 0.45);
+  --shadow-float: 0 16px 40px rgba(2, 6, 23, 0.65);
+}
+
+/* Shell Header, Breadcrumbs & Footer */
+:root[data-theme='dark'] .product-header {
+  background: #0f1a2c;
+  border-bottom-color: var(--line);
+}
+:root[data-theme='dark'] .header-title,
+:root[data-theme='dark'] .page-heading-vteki h1 {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .menu-toggle,
+:root[data-theme='dark'] .collapse-toggle {
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .menu-toggle:hover,
+:root[data-theme='dark'] .collapse-toggle:hover {
+  color: var(--electric-blue);
+  border-color: var(--electric-blue);
+}
+:root[data-theme='dark'] .theme-toggle-btn {
+  color: #fbbf24;
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .theme-toggle-btn:hover {
+  color: #fde68a;
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+}
+:root[data-theme='dark'] .vteki-pill-dark {
+  background: #182942;
+  color: #e2e8f0;
+  border: 1px solid var(--line-strong);
+}
+:root[data-theme='dark'] .vteki-pill-soft {
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.35);
+}
+:root[data-theme='dark'] .vteki-data-tag {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .page-heading-meta {
+  color: var(--muted);
+}
+:root[data-theme='dark'] .page-heading-meta a,
+:root[data-theme='dark'] .page-heading-kicker {
+  color: var(--electric-blue);
+}
+:root[data-theme='dark'] .product-footer {
+  color: var(--muted);
+  border-top-color: var(--line);
+}
+
+/* Global Cards, Panels & Surfaces */
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .welcome-panel,
+:root[data-theme='dark'] .customer-auth,
+:root[data-theme='dark'] .customer-history,
+:root[data-theme='dark'] .customer-work-page,
+:root[data-theme='dark'] .customer-transcript,
+:root[data-theme='dark'] .km-card,
+:root[data-theme='dark'] .km-stat-box,
+:root[data-theme='dark'] .km-tabs,
+:root[data-theme='dark'] .km-section-tabs,
+:root[data-theme='dark'] .km-view-header,
+:root[data-theme='dark'] .km-modal-dialog,
+:root[data-theme='dark'] .email-channel-heading,
+:root[data-theme='dark'] .email-thread-list,
+:root[data-theme='dark'] .email-thread-detail,
+:root[data-theme='dark'] .email-simulator,
+:root[data-theme='dark'] .dashboard-hero,
+:root[data-theme='dark'] .agent-reply-form,
+:root[data-theme='dark'] .portal-action {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Buttons & Pills */
+:root[data-theme='dark'] .btn {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .btn:hover:not(:disabled) {
+  background: #203454;
+  border-color: var(--electric-blue);
+  color: #ffffff;
+}
+:root[data-theme='dark'] .btn.primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+:root[data-theme='dark'] .btn.primary:hover:not(:disabled) {
+  background: #0369a1;
+  border-color: #38bdf8;
+}
+:root[data-theme='dark'] .btn.secondary {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .approval-pill,
+:root[data-theme='dark'] .km-tab-btn,
+:root[data-theme='dark'] .km-pill {
+  background: var(--surface-alt);
+  border-color: var(--line) !important;
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .approval-pill.active,
+:root[data-theme='dark'] .km-tab-btn.active,
+:root[data-theme='dark'] .km-pill.active,
+:root[data-theme='dark'] .km-section-tabs .km-tab-btn.active {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+/* Inputs, Selects, Textareas & Login Dropdown */
+:root[data-theme='dark'] input:not([type='checkbox']):not([type='radio']):not([type='file']),
+:root[data-theme='dark'] textarea,
+:root[data-theme='dark'] select {
+  background-color: #0d1626;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #64748b;
+}
+:root[data-theme='dark'] .auth-quick-fill {
+  background: #0d1626;
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .auth-quick-fill-select {
+  background-color: var(--surface-alt);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23cbd5e1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 12px;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] select option,
+:root[data-theme='dark'] select optgroup {
+  background-color: #111c2e;
+  color: #f1f5f9;
+}
+:root[data-theme='dark'] .auth-quick-fill-count {
+  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--electric-blue);
+  background: var(--brand-soft);
+}
+:root[data-theme='dark'] .login-brand-badge {
+  background: #070e1a;
+  border: 1px solid var(--line);
+}
+
+/* Customer Live Chat, History Sidebar & Modals */
+:root[data-theme='dark'] .chat-container-card,
+:root[data-theme='dark'] .chat-card-header,
+:root[data-theme='dark'] .chat-composer-area,
+:root[data-theme='dark'] .chat-history-panel {
+  background: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .chat-transcript-area {
+  background: #0d1626;
+}
+:root[data-theme='dark'] .chat-bubble.from-service,
+:root[data-theme='dark'] .typing-bubble {
+  background: #162338;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chat-bubble.from-service .chat-section-header {
+  color: var(--electric-blue);
+}
+:root[data-theme='dark'] .chat-input-row {
+  background: #0d1626;
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .chat-input-row:focus-within {
+  background: #0f1b2e;
+  border-color: var(--electric-blue);
+}
+:root[data-theme='dark'] .chat-textarea {
+  background: transparent !important;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chat-quick-pill,
+:root[data-theme='dark'] .chat-scroll-bottom-btn,
+:root[data-theme='dark'] .chat-tracking-link {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .chat-quick-pill:hover,
+:root[data-theme='dark'] .chat-scroll-bottom-btn:hover,
+:root[data-theme='dark'] .chat-tracking-link:hover {
+  border-color: var(--electric-blue);
+  color: var(--electric-blue);
+  background: var(--brand-soft);
+}
+:root[data-theme='dark'] .chat-tracking-card {
+  background: #0f1a2d;
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .chat-tracking-badge.other {
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .chat-history-search input {
+  background: #0d1626;
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chat-history-search input:focus {
+  background: #132138;
+  border-color: var(--electric-blue);
+}
+:root[data-theme='dark'] .chat-history-item:hover:not(.is-active) {
+  background: var(--surface-alt);
+}
+:root[data-theme='dark'] .chat-history-footer {
+  background: #0d1626;
+  border-top-color: var(--line);
+}
+:root[data-theme='dark'] .chat-access-bar {
+  background: #0f1a2c;
+  border-bottom-color: var(--line);
+}
+:root[data-theme='dark'] .chat-modal-overlay {
+  background: rgba(2, 6, 23, 0.72);
+}
+:root[data-theme='dark'] .chat-modal {
+  background: #132036;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chat-modal-close {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .chat-modal-close:hover {
+  color: #ffffff;
+  border-color: var(--electric-blue);
+}
+:root[data-theme='dark'] .chat-verification-bar {
+  background: var(--amber-soft);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+:root[data-theme='dark'] .chat-verification-bar-text {
+  color: #fde68a;
+}
+:root[data-theme='dark'] .chat-verification-bar-login {
+  background: var(--info-soft);
+  border-color: rgba(56, 189, 248, 0.35);
+  border-left-color: var(--electric-blue);
+}
+:root[data-theme='dark'] .chat-verification-bar-login .chat-verification-bar-text {
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .chat-otp-simulator {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .chat-otp-simulator code {
+  color: #fde68a;
+}
+
+/* Tables, Knowledge, Email & Alerts */
+:root[data-theme='dark'] .tbl th {
+  background: #0f1a2c;
+  border-bottom-color: var(--line);
+  color: var(--muted);
+}
+:root[data-theme='dark'] .tbl td {
+  border-bottom-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .tbl tr.clickable:hover td,
+:root[data-theme='dark'] .tbl tbody tr:hover td {
+  background: var(--surface-alt);
+}
+:root[data-theme='dark'] .km-dropzone {
+  background: #0d1626;
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .email-channel-page {
+  --email-navy: #f1f5f9;
+  --email-muted: #94a3b8;
+  --email-border: #22334d;
+  --email-teal: #2dd4bf;
+}
+:root[data-theme='dark'] .email-thread-list,
+:root[data-theme='dark'] .email-thread-detail,
+:root[data-theme='dark'] .email-simulator-panel {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-soft);
+}
+:root[data-theme='dark'] .email-thread-item {
+  border-bottom-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .email-thread-item:hover,
+:root[data-theme='dark'] .email-thread-item.is-selected {
+  background: var(--surface-alt);
+}
+:root[data-theme='dark'] .email-thread-icon {
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+:root[data-theme='dark'] .email-channel-badge {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+:root[data-theme='dark'] .email-assurance-badge {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+:root[data-theme='dark'] .email-assurance-badge b {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .email-assurance-badge.al2,
+:root[data-theme='dark'] .email-assurance-badge.al3 {
+  border-color: rgba(45, 212, 191, 0.4);
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.14);
+}
+:root[data-theme='dark'] .email-assurance-badge.al2 b,
+:root[data-theme='dark'] .email-assurance-badge.al3 b {
+  color: #99f6e4;
+}
+:root[data-theme='dark'] .email-timeline {
+  background: #0d1626;
+}
+:root[data-theme='dark'] .email-empty-mark {
+  border-color: rgba(45, 212, 191, 0.35);
+  background: rgba(45, 212, 191, 0.08);
+  color: #2dd4bf;
+}
+:root[data-theme='dark'] .email-message {
+  background: #162338;
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .email-message p {
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .email-message.outbound {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.32);
+}
+:root[data-theme='dark'] .email-simulator-form label,
+:root[data-theme='dark'] .email-stepup-modal label {
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .email-simulator-form input:not([type=file]),
+:root[data-theme='dark'] .email-simulator-form textarea,
+:root[data-theme='dark'] .email-stepup-modal input {
+  background: #0d1626;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .email-stepup-modal {
+  background: #132036;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .email-delivery-state {
+  background: var(--success-soft);
+  color: #6ee7b7;
+}
+:root[data-theme='dark'] .email-delivery-state.failed,
+:root[data-theme='dark'] .email-inline-error {
+  background: var(--danger-soft);
+  color: #fca5a5;
+}
+:root[data-theme='dark'] .alert.info {
+  background: var(--info-soft);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+:root[data-theme='dark'] .alert.err,
+:root[data-theme='dark'] .talkback {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+:root[data-theme='dark'] .alert.ok {
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+:root[data-theme='dark'] .transcript-skeleton span {
+  background: linear-gradient(90deg, #162338 20%, #223454 45%, #162338 70%);
+  background-size: 220% 100%;
+}
+
+/* ==========================================================================
+   Supervisor Dashboard, Badges, Workspace Controls & Status High-Contrast
+   ========================================================================== */
+:root[data-theme='dark'] .dashboard-hero {
+  background: linear-gradient(135deg, #111c2e 0%, #152540 100%);
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .btn-refresh {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.35);
+}
+:root[data-theme='dark'] .btn-refresh:hover:not(:disabled) {
+  background: #203454;
+  border-color: var(--electric-blue);
+  color: #ffffff;
+}
+:root[data-theme='dark'] .live-status-pill {
+  background: #0d1728;
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .quick-nav-pill {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+:root[data-theme='dark'] .quick-nav-pill:hover {
+  background: var(--brand-soft);
+  border-color: var(--electric-blue);
+  color: var(--electric-blue);
+}
+
+/* High-contrast semantic status badges across all 8 roles */
+:root[data-theme='dark'] .b-green {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+:root[data-theme='dark'] .b-red {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+:root[data-theme='dark'] .b-amber {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+:root[data-theme='dark'] .b-blue {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+:root[data-theme='dark'] .b-violet {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+:root[data-theme='dark'] .b-gray {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Workspace Tables, Selection, Timelines, Code & Sub-panels */
+:root[data-theme='dark'] .tbl tr.sel td {
+  background: rgba(56, 189, 248, 0.14);
+}
+:root[data-theme='dark'] .state-panel,
+:root[data-theme='dark'] .km-version-item,
+:root[data-theme='dark'] .km-retrieval-card,
+:root[data-theme='dark'] .qa-msg-item {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .approval-banner,
+:root[data-theme='dark'] .qa-evidence-box,
+:root[data-theme='dark'] code.hash {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .km-modal-alert {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+:root[data-theme='dark'] .km-back-btn {
+  background: var(--brand-soft);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--electric-blue);
+}
+:root[data-theme='dark'] .km-back-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+:root[data-theme='dark'] .btn.danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+:root[data-theme='dark'] .btn.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fecaca;
+}
+:root[data-theme='dark'] .chat-guardrail-approval {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  border-left-color: var(--danger);
+}
+:root[data-theme='dark'] .chat-guardrail-resume {
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.35);
+  border-left-color: var(--success);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chat-tier-badge.tier-1 {
+  color: #cbd5e1;
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .chat-tier-badge.tier-2 {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+:root[data-theme='dark'] .chat-tier-badge.tier-3 {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+:root[data-theme='dark'] .chat-tier-badge.tier-4 {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+:root[data-theme='dark'] .source-chip {
+  color: var(--electric-blue);
+}
+:root[data-theme='dark'] .customer-message {
+  background: #162338;
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .customer-message.from-customer {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+:root[data-theme='dark'] .alert-feed-item {
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .alert-feed-item.danger {
+  background: rgba(239, 68, 68, 0.14);
+}
+:root[data-theme='dark'] .alert-feed-item.warning {
+  background: rgba(245, 158, 11, 0.14);
+}

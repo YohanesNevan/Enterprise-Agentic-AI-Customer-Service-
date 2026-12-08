@@ -35,7 +35,7 @@ export function RefreshBtn({
       onClick={handleClick}
       style={
         state === 'done'
-          ? { borderColor: '#027a48', color: '#027a48', background: '#ecfdf3', whiteSpace: 'nowrap' }
+          ? { borderColor: 'var(--success, #027a48)', color: 'var(--success-ink, #027a48)', background: 'var(--success-soft, #ecfdf3)', whiteSpace: 'nowrap' }
           : { whiteSpace: 'nowrap' }
       }
       {...rest}

@@ -209,7 +209,7 @@ export default function Admin({ role }) {
                           {t.circuit_open ? (
                             <span className="badge b-red">DINONAKTIFKAN (OPEN)</span>
                           ) : (
-                            <span className="badge" style={{ background: '#ecfdf3', color: '#027a48' }}>AKTIF</span>
+                            <span className="badge b-green">AKTIF</span>
                           )}
                         </td>
                         <td>

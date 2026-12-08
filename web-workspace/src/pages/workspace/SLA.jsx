@@ -39,7 +39,7 @@ function OperationResult({ out, onClose }) {
     summary = `Simulasi jadwal SLA berhasil dihitung (${timeStr}) dengan memperhitungkan jam kerja operasional.`
     metrics = [
       { label: 'Batas Respon Awal', value: fmtTime(data?.first_response_due_at), color: 'var(--text-primary)' },
-      { label: 'Batas Penyelesaian', value: fmtTime(data?.resolution_due_at), color: '#b54708' },
+      { label: 'Batas Penyelesaian', value: fmtTime(data?.resolution_due_at), color: 'var(--amber-ink, #b54708)' },
       { label: 'Versi Aturan SLA', value: data?.sla_config_version || data?.config_version || 'Standar', color: 'var(--text-secondary)' },
     ]
   } else if (kind === 'drain') {
@@ -52,9 +52,9 @@ function OperationResult({ out, onClose }) {
         ? `Pemeriksaan outbox selesai (${timeStr}). Tidak ada antrean notifikasi yang perlu dikirim saat ini.`
         : `Pengiriman outbox selesai (${timeStr}). ${sent} berhasil dikirim${failed > 0 ? `, ${failed} gagal` : ''}${dlq > 0 ? `, ${dlq} masuk Dead-Letter` : ''}.`
     metrics = [
-      { label: 'Berhasil Dikirim', value: sent, color: '#027a48' },
-      { label: 'Percobaan Gagal', value: failed, color: failed > 0 ? '#b42318' : 'var(--text-secondary)' },
-      { label: 'Masuk Dead-Letter', value: dlq, color: dlq > 0 ? '#b42318' : 'var(--text-secondary)' },
+      { label: 'Berhasil Dikirim', value: sent, color: 'var(--success-ink, #027a48)' },
+      { label: 'Percobaan Gagal', value: failed, color: failed > 0 ? 'var(--danger-ink, #b42318)' : 'var(--text-secondary)' },
+      { label: 'Masuk Dead-Letter', value: dlq, color: dlq > 0 ? 'var(--danger-ink, #b42318)' : 'var(--text-secondary)' },
     ]
   } else if (kind === 'requeue') {
     title = 'Hasil Pengulangan Antrean Dead-Letter'
@@ -64,7 +64,7 @@ function OperationResult({ out, onClose }) {
         ? `Tidak ada item Dead-Letter yang perlu diulang saat ini (${timeStr}).`
         : `${requeued} item Dead-Letter dikembalikan ke antrean PENDING untuk dicoba ulang (${timeStr}).`
     metrics = [
-      { label: 'Dikembalikan ke Pending', value: requeued, color: '#1d4ed8' },
+      { label: 'Dikembalikan ke Pending', value: requeued, color: 'var(--info-ink, #1d4ed8)' },
       { label: 'Total Pending', value: Number(data?.pending ?? 0), color: 'var(--text-primary)' },
       { label: 'Sisa Dead-Letter', value: Number(data?.dead_letter ?? 0), color: 'var(--text-secondary)' },
     ]
@@ -74,9 +74,9 @@ function OperationResult({ out, onClose }) {
     const obStatus = data?.outbox_drain?.status || '-'
     summary = `Siklus worker selesai dijalankan (${timeStr}). SLA Worker: ${slaStatus}, Outbox Worker: ${obStatus}.`
     metrics = [
-      { label: 'Status SLA Worker', value: slaStatus, color: slaStatus === 'OK' ? '#027a48' : '#b42318' },
-      { label: 'Status Outbox Worker', value: obStatus, color: obStatus === 'OK' ? '#027a48' : '#b42318' },
-      { label: 'SLA Breached Baru', value: Number(data?.sla_tick?.summary?.breached ?? 0), color: '#b42318' },
+      { label: 'Status SLA Worker', value: slaStatus, color: slaStatus === 'OK' ? 'var(--success-ink, #027a48)' : 'var(--danger-ink, #b42318)' },
+      { label: 'Status Outbox Worker', value: obStatus, color: obStatus === 'OK' ? 'var(--success-ink, #027a48)' : 'var(--danger-ink, #b42318)' },
+      { label: 'SLA Breached Baru', value: Number(data?.sla_tick?.summary?.breached ?? 0), color: 'var(--danger-ink, #b42318)' },
     ]
   } else if (kind === 'notify') {
     title = 'Hasil Pengiriman Notifikasi Langsung'
@@ -86,7 +86,7 @@ function OperationResult({ out, onClose }) {
       ? `Notifikasi ke ${data?.target || '-'} melalui ${data?.channel || '-'} berhasil terkirim (${timeStr}).`
       : `Notifikasi ke ${data?.target || '-'} berstatus ${state}${data?.last_error ? ` — ${data.last_error}` : ''} (${timeStr}).`
     metrics = [
-      { label: 'Status Pengiriman', value: state, color: ok ? '#027a48' : '#b42318' },
+      { label: 'Status Pengiriman', value: state, color: ok ? 'var(--success-ink, #027a48)' : 'var(--danger-ink, #b42318)' },
       { label: 'Provider', value: data?.provider || '-', color: 'var(--text-primary)' },
       { label: 'ID Notifikasi', value: data?.notification_id || data?.id || '-', color: 'var(--text-secondary)' },
     ]
@@ -128,9 +128,9 @@ function OperationResult({ out, onClose }) {
               <span
                 key={id}
                 style={{
-                  background: '#eff6ff',
-                  color: '#1d4ed8',
-                  border: '1px solid #bfdbfe',
+                  background: 'var(--info-soft, #eff6ff)',
+                  color: 'var(--info-ink, #1d4ed8)',
+                  border: '1px solid var(--brand-accent, #bfdbfe)',
                   padding: '3px 8px',
                   borderRadius: 6,
                   fontSize: '0.8rem',
@@ -212,10 +212,10 @@ export function SLA({ role }) {
       <Err e={e} onClose={() => setE(null)} />
       {st && (
         <div className="grid g4">
-          <Card><div className="stat"><span className="v">{records.filter(r => r.is_breached).length}</span><span className="l" style={{ color: '#b42318' }}>SLA Terlanggar (Breached)</span></div></Card>
-          <Card><div className="stat"><span className="v">{records.filter(r => r.is_at_risk).length}</span><span className="l" style={{ color: '#b54708' }}>Mendekati Batas (At-Risk &lt; 2 Jam)</span></div></Card>
+          <Card><div className="stat"><span className="v">{records.filter(r => r.is_breached).length}</span><span className="l" style={{ color: 'var(--danger-ink, #b42318)' }}>SLA Terlanggar (Breached)</span></div></Card>
+          <Card><div className="stat"><span className="v">{records.filter(r => r.is_at_risk).length}</span><span className="l" style={{ color: 'var(--amber-ink, #b54708)' }}>Mendekati Batas (At-Risk &lt; 2 Jam)</span></div></Card>
           <Card><div className="stat"><span className="v">{st.pending}</span><span className="l">Outbox Pending</span></div></Card>
-          <Card><div className="stat"><span className="v" style={{ color: (st.dead_letter || 0) > 0 ? '#b42318' : 'inherit' }}>{st.dead_letter || 0}</span><span className="l">Outbox Dead-Letter</span></div></Card>
+          <Card><div className="stat"><span className="v" style={{ color: (st.dead_letter || 0) > 0 ? 'var(--danger-ink, #b42318)' : 'inherit' }}>{st.dead_letter || 0}</span><span className="l">Outbox Dead-Letter</span></div></Card>
         </div>
       )}
 
@@ -246,19 +246,19 @@ export function SLA({ role }) {
                     <td style={{ padding: '8px' }}>{r.object_type}</td>
                     <td style={{ padding: '8px' }}>
                       {r.is_breached ? (
-                        <span style={{ background: '#fef3f2', color: '#b42318', padding: '3px 8px', borderRadius: 4, fontWeight: 600 }}>
+                        <span style={{ background: 'var(--danger-soft, #fef3f2)', color: 'var(--danger-ink, #b42318)', padding: '3px 8px', borderRadius: 4, fontWeight: 600 }}>
                           BREACHED (Terlambat)
                         </span>
                       ) : r.is_at_risk ? (
-                        <span style={{ background: '#fffaeb', color: '#b54708', padding: '3px 8px', borderRadius: 4, fontWeight: 600 }}>
+                        <span style={{ background: 'var(--amber-soft, #fffaeb)', color: 'var(--amber-ink, #b54708)', padding: '3px 8px', borderRadius: 4, fontWeight: 600 }}>
                           AT RISK (&lt; 2 Jam)
                         </span>
                       ) : r.state === 'MET' ? (
-                        <span style={{ background: '#ecfdf3', color: '#027a48', padding: '3px 8px', borderRadius: 4 }}>
+                        <span style={{ background: 'var(--success-soft, #ecfdf3)', color: 'var(--success-ink, #027a48)', padding: '3px 8px', borderRadius: 4 }}>
                           TERPENUHI (MET)
                         </span>
                       ) : (
-                        <span style={{ background: '#f2f4f7', color: 'var(--text-primary)', padding: '3px 8px', borderRadius: 4 }}>
+                        <span style={{ background: 'var(--bg-subtle, #f2f4f7)', color: 'var(--text-primary)', padding: '3px 8px', borderRadius: 4 }}>
                           {r.state}
                         </span>
                       )}
@@ -271,9 +271,9 @@ export function SLA({ role }) {
                     </td>
                     <td style={{ padding: '8px', fontWeight: 600 }}>
                       {r.state === 'MET' ? '-' : r.is_breached ? (
-                        <span style={{ color: '#b42318' }}>Terlambat {Math.abs(r.remaining_minutes)} mnt</span>
+                        <span style={{ color: 'var(--danger-ink, #b42318)' }}>Terlambat {Math.abs(r.remaining_minutes)} mnt</span>
                       ) : (
-                        <span style={{ color: '#027a48' }}>{Math.floor(r.remaining_minutes / 60)}j {r.remaining_minutes % 60}m</span>
+                        <span style={{ color: 'var(--success-ink, #027a48)' }}>{Math.floor(r.remaining_minutes / 60)}j {r.remaining_minutes % 60}m</span>
                       )}
                     </td>
                   </tr>
