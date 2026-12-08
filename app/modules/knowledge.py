@@ -1002,14 +1002,12 @@ def search_chunks(db: Session, query: str, tenant_id: str, limit: int = 5,
     words = _search_terms(query)
     q_vec = _embed_text(query)
     scored = []
-    rows = (db.query(KnowledgeChunkRow)
+    rows = (db.query(KnowledgeChunkRow, KnowledgeDocumentRow)
             .join(KnowledgeDocumentRow, KnowledgeChunkRow.document_id == KnowledgeDocumentRow.document_id)
             .filter(KnowledgeDocumentRow.tenant_id == tenant_id,
                     KnowledgeDocumentRow.status == DOC_STATUS_READY).all())
-    for c in rows:
+    for c, doc in rows:
         body = (c.content or "").casefold()
-        doc = db.query(KnowledgeDocumentRow).filter_by(document_id=c.document_id,
-                                                        tenant_id=tenant_id).first()
         if not doc:
             continue
         doc_name = (doc.original_filename or "").casefold()
@@ -1050,26 +1048,37 @@ def search(db: Session, query: str, language: str = "id", for_agent: bool = Fals
     q_vec = _embed_text(query)
     allowed = ["PUBLIC", "CUSTOMER", "INTERNAL"] if for_agent else ["PUBLIC", "CUSTOMER"]
     scored = []
-    # Artikel pengetahuan
-    for a in db.query(KnowledgeArticleRow).filter_by(tenant_id=tenant_id).all():
-        if a.status != "PUBLISHED": continue
-        if a.access_level not in allowed: continue
+    # Artikel pengetahuan (single JOIN to avoid N+1 version lookups)
+    article_rows = (
+        db.query(KnowledgeArticleRow, KnowledgeVersionRow)
+        .join(KnowledgeVersionRow, KnowledgeArticleRow.current_version_id == KnowledgeVersionRow.version_id)
+        .filter(
+            KnowledgeArticleRow.tenant_id == tenant_id,
+            KnowledgeArticleRow.status == "PUBLISHED",
+            KnowledgeArticleRow.access_level.in_(allowed),
+            KnowledgeVersionRow.status == "PUBLISHED",
+        )
+        .all()
+    )
+    for a, v in article_rows:
         if _as_utc(a.expires_at) and _as_utc(a.expires_at) < now: continue
-        v = db.query(KnowledgeVersionRow).filter_by(version_id=a.current_version_id).first()
-        if not v: continue
-        if v.status != "PUBLISHED": continue
         if _as_utc(v.effective_from) and _as_utc(v.effective_from) > now: continue
         if _as_utc(v.expires_at) and _as_utc(v.expires_at) < now: continue
         score, vec_score = _hybrid_match_score(query_terms, q_vec, v.body or "", a.title or "")
         if score > 0.0:
             lang_boost = 0.1 if a.language == language else 0
             scored.append((score + lang_boost, a, v, "article", vec_score))
-    # Potongan dokumen siap pakai
-    for c in db.query(KnowledgeChunkRow).join(KnowledgeDocumentRow,
-                                              KnowledgeChunkRow.document_id == KnowledgeDocumentRow.document_id).filter(
+    # Potongan dokumen siap pakai (single JOIN to avoid N+1 document lookups)
+    chunk_rows = (
+        db.query(KnowledgeChunkRow, KnowledgeDocumentRow)
+        .join(KnowledgeDocumentRow, KnowledgeChunkRow.document_id == KnowledgeDocumentRow.document_id)
+        .filter(
             KnowledgeDocumentRow.tenant_id == tenant_id,
-            KnowledgeDocumentRow.status == DOC_STATUS_READY).all():
-        doc = db.query(KnowledgeDocumentRow).filter_by(document_id=c.document_id).first()
+            KnowledgeDocumentRow.status == DOC_STATUS_READY,
+        )
+        .all()
+    )
+    for c, doc in chunk_rows:
         if not doc: continue
         if not for_agent:
             # Saring dokumen internal/SOP bot agar tidak bocor ke pelanggan umum (TRD §7.4 & FR-KM)

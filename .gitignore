@@ -14,3 +14,4 @@ web-workspace/dist/
 .edge-pdf-profile/
 web-workspace/.vercel/output/
 web-workspace/.vercel/static-build/
+.vercel
