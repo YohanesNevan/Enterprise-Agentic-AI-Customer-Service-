@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ApiError, getAuthSession, req, subscribeAuth } from '../../api.js'
 import { customerConversationState, navigate } from '../../shared/navigation.js'
 
@@ -12,19 +13,20 @@ function VerificationModal({ title, subtitle, onClose, children }) {
       if (event.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKeyDown)
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // Lock scroll on <html> rather than <body> so position: sticky on .product-sidebar stays intact.
+    const previousOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
     const target = dialogRef.current?.querySelector(
       '.chat-modal-body input, .chat-modal-body textarea, .chat-modal-body select, .chat-modal-body button',
     )
-    target?.focus?.()
+    target?.focus?.({ preventScroll: true })
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
+      document.documentElement.style.overflow = previousOverflow
     }
   }, [onClose])
 
-  return (
+  const modal = (
     <div
       className="chat-modal-overlay"
       onMouseDown={(event) => {
@@ -57,6 +59,8 @@ function VerificationModal({ title, subtitle, onClose, children }) {
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
 }
 
 const TIER_META = {
@@ -1080,6 +1084,7 @@ export default function CustomerChat() {
   const tierMeta = TIER_META[effectiveTier]
   const verification = tier?.verification || null
   const consent = tier?.consent || null
+  const loginRequired = verification?.method === 'SESSION_LOGIN'
   const stepUpRequired = verification?.method === 'STEP_UP_OTP' || !!stepUp
   const humanApproval = !!tier?.humanApproval
   const guestExpiry = guestSession?.conversationId === conversationId ? guestSession.expiresAt : null
@@ -1202,21 +1207,52 @@ export default function CustomerChat() {
           )}
         </div>
 
-        {verification?.method === 'SESSION_LOGIN' && (
-          <div className="chat-guardrail chat-guardrail-login" role="alert">
-            <strong>Perlu masuk akun (Tier 2)</strong>
-            <p>
-              Status order, saldo, dan transaksi hanya dapat dibuka setelah Anda masuk. Mode tamu
-              hanya menjawab informasi publik.
-            </p>
-            <button
-              type="button"
-              className="btn sm primary"
-              onClick={() => navigate('/customer/login')}
+        {loginRequired && (
+          verifyModalOpen ? (
+            <VerificationModal
+              title="Perlu masuk akun (Tier 2)"
+              subtitle="Status order, saldo, dan transaksi hanya dapat dibuka setelah Anda masuk. Mode tamu hanya menjawab informasi publik."
+              onClose={closeVerificationModal}
             >
-              Masuk ke Akun ↗
-            </button>
-          </div>
+              <section className="chat-stepup-card" aria-labelledby="chat-login-required-title">
+                <h4 id="chat-login-required-title">Akses Informasi Pribadi</h4>
+                <p>
+                  Masuk ke akun terdaftar Anda untuk melanjutkan permintaan ini. Percakapan mode tamu
+                  saat ini akan otomatis ditautkan ke akun Anda setelah berhasil masuk.
+                </p>
+                <div className="chat-stepup-actions">
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => navigate('/customer/login')}
+                  >
+                    Masuk ke Akun ↗
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={closeVerificationModal}
+                  >
+                    Nanti Saja
+                  </button>
+                </div>
+              </section>
+            </VerificationModal>
+          ) : (
+            <div className="chat-verification-bar chat-verification-bar-login" role="status">
+              <div className="chat-verification-bar-text">
+                <strong>Perlu masuk akun (Tier 2)</strong>
+                <span>Status order, saldo, dan transaksi hanya tersedia setelah Anda masuk.</span>
+              </div>
+              <button
+                type="button"
+                className="btn sm primary"
+                onClick={() => setVerifyModalOpen(true)}
+              >
+                Masuk ke Akun
+              </button>
+            </div>
+          )
         )}
 
         {(stepUpRequired || consent) && (
