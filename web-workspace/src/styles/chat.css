@@ -1064,6 +1064,8 @@
 
 .chat-verification-bar-text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #7a5000; }
 .chat-verification-bar-text strong { font-size: 13px; color: var(--ink); }
+.chat-verification-bar-login { border-left-color: var(--electric-blue); background: var(--info-soft); }
+.chat-verification-bar-login .chat-verification-bar-text { color: var(--ink-soft); }
 
 @keyframes chat-modal-fade {
   from { opacity: 0; }
