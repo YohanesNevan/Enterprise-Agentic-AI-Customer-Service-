@@ -417,11 +417,18 @@ def verification_node(state: AgentState) -> dict[str, Any]:
         pass
 
     if method == "SESSION_LOGIN":
-        reply = (
-            "Informasi ini termasuk data pribadi akun Anda (Tier 2: Personal Inquiry). "
-            "Untuk melindungi data Anda, silakan masuk ke akun terlebih dahulu. "
-            "Setelah masuk, saya dapat melanjutkan pemeriksaan status order atau transaksi Anda."
-        )
+        if tier >= Tiers.TIER_SENSITIVE:
+            reply = (
+                "Permintaan ini termasuk tindakan sensitif (Tier 3: Sensitive Request), seperti "
+                "perubahan data atau pemblokiran layanan. Silakan masuk ke akun Anda terlebih dahulu; "
+                "setelah masuk, verifikasi tambahan berupa kode OTP dan persetujuan akan diminta sebelum tindakan diproses."
+            )
+        else:
+            reply = (
+                "Informasi ini termasuk data pribadi akun Anda (Tier 2: Personal Inquiry). "
+                "Untuk melindungi data Anda, silakan masuk ke akun terlebih dahulu. "
+                "Setelah masuk, saya dapat melanjutkan pemeriksaan status order atau transaksi Anda."
+            )
     else:
         reply = (
             "Permintaan ini termasuk tindakan sensitif (Tier 3: Sensitive Request), seperti "

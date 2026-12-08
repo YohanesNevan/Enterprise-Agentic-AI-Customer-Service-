@@ -147,6 +147,6 @@ def verification_method(tier: int, current_assurance: str, authenticated: bool) 
     current = current_assurance if current_assurance in order else "AL0"
     if order.index(current) >= order.index(required):
         return None
-    if required == "AL1":
+    if not authenticated or required == "AL1":
         return "SESSION_LOGIN"
     return "STEP_UP_OTP"

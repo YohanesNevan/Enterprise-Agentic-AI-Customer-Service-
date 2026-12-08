@@ -49,7 +49,7 @@ if cors_origins:
         allow_origins=cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Correlation-Id", "Idempotency-Key", "X-Email-Adapter-Key"],
+        allow_headers=["Authorization", "Content-Type", "X-Correlation-Id", "Idempotency-Key", "X-Email-Adapter-Key", "X-Guest-Session"],
     )
 
 # TRD §14.2 + Unit 16: auto schema creation only in development/opt-in; production uses Alembic single-head
