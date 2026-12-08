@@ -247,3 +247,15 @@ def test_guest_can_send_followup_messages_in_same_conversation():
     )
     assert unauth.status_code == 401
 
+
+def test_guest_sensitive_request_requires_login_before_otp():
+    response = _guest_post("Tolong blokir kartu ATM saya 4821")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["authenticated"] is False
+    assert body["access_tier"] == 3
+    assert body["verification_required"]["method"] == "SESSION_LOGIN"
+    assert "masuk" in body["reply"].lower()
+    assert "otp" in body["reply"].lower()
+    assert "diblokir" not in body["reply"].lower()
+

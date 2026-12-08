@@ -4,6 +4,42 @@ import { ApiError, getAuthSession, req, subscribeAuth } from '../../api.js'
 import { customerConversationState, navigate } from '../../shared/navigation.js'
 
 const GUEST_SESSION_KEY = 'eaics_guest_chat_session'
+const PENDING_LOGIN_ACTION_KEY = 'eaics_pending_post_login_action'
+
+function storePendingPostLoginAction(conversationId, text, accessTier) {
+  if (!conversationId || !text?.trim()) return
+  try {
+    sessionStorage.setItem(
+      PENDING_LOGIN_ACTION_KEY,
+      JSON.stringify({ conversationId, text: text.trim(), tier: Number(accessTier) || 2 }),
+    )
+  } catch {
+    // ignore storage failures
+  }
+}
+
+function consumePendingPostLoginAction(conversationId) {
+  try {
+    const raw = sessionStorage.getItem(PENDING_LOGIN_ACTION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || !parsed.text || (conversationId && parsed.conversationId !== conversationId)) {
+      return null
+    }
+    sessionStorage.removeItem(PENDING_LOGIN_ACTION_KEY)
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function clearPendingPostLoginAction() {
+  try {
+    sessionStorage.removeItem(PENDING_LOGIN_ACTION_KEY)
+  } catch {
+    // ignore storage failures
+  }
+}
 
 function VerificationModal({ title, subtitle, onClose, children }) {
   const dialogRef = useRef(null)
@@ -524,6 +560,7 @@ export default function CustomerChat() {
   const [consentChecked, setConsentChecked] = useState(false)
   const [consentBusy, setConsentBusy] = useState(false)
   const [pendingText, setPendingText] = useState(null)
+  const [autoResumeRequest, setAutoResumeRequest] = useState(null)
   const submitLock = useRef(false)
   const authSessionRef = useRef(null)
   const claimAttemptedRef = useRef(false)
@@ -666,6 +703,8 @@ export default function CustomerChat() {
     setTier(null)
     setStepUp(null)
     setPendingText(null)
+    setAutoResumeRequest(null)
+    clearPendingPostLoginAction()
     setConsentChecked(false)
     isNearBottomRef.current = true
     setShowScrollBottom(false)
@@ -779,6 +818,37 @@ export default function CustomerChat() {
         updateActiveConversation(stored.conversationId)
         await load(stored.conversationId)
         await loadHistory(historySearch)
+        const pending = consumePendingPostLoginAction(stored.conversationId)
+        if (pending?.text) {
+          if (pending.tier >= 3) {
+            setPendingText(pending.text)
+            setTier({
+              tier: 3,
+              verification: {
+                tier: 3,
+                tier_code: 'SENSITIVE_REQUEST',
+                required_assurance: 'AL2',
+                method: 'STEP_UP_OTP',
+              },
+              consent: null,
+              humanApproval: false,
+              assurance: 'AL1',
+            })
+            setStepUp({
+              open: true,
+              challengeId: null,
+              code: '',
+              simulatedCode: null,
+              error: null,
+              busy: false,
+              attemptsRemaining: null,
+            })
+            setVerifyModalOpen(true)
+            setNotice('Percakapan ditautkan. Lanjutkan verifikasi OTP (Tier 3) untuk permintaan Anda.')
+          } else {
+            setAutoResumeRequest({ conversationId: stored.conversationId, text: pending.text })
+          }
+        }
       })
       .catch(() => {
         // Ownership could not be transferred; keep the guest transcript readable
@@ -858,6 +928,10 @@ export default function CustomerChat() {
 
   const noticeFor = (result) => {
     if (result.verification_required?.method === 'SESSION_LOGIN') {
+      const reqTier = tierOf(result.access_tier)
+      if (reqTier >= 3) {
+        return 'Permintaan sensitif (Tier 3) memerlukan login akun terlebih dahulu sebelum verifikasi OTP.'
+      }
       return 'Permintaan ini memerlukan login akun (Tier 2). Silakan masuk untuk melanjutkan.'
     }
     if (result.verification_required?.method === 'STEP_UP_OTP') {
@@ -906,6 +980,11 @@ export default function CustomerChat() {
       assurance: result.assurance_level || 'AL0',
     })
     setPendingText(result.verification_required || result.consent_required ? content : null)
+    if (result.verification_required?.method === 'SESSION_LOGIN') {
+      storePendingPostLoginAction(result.conversation_id, content, tierOf(result.access_tier))
+    } else {
+      clearPendingPostLoginAction()
+    }
     if (result.verification_required?.method === 'STEP_UP_OTP') {
       setStepUp({
         open: true,
@@ -969,6 +1048,14 @@ export default function CustomerChat() {
     setText(content)
     return runSubmission(content)
   }
+
+  useEffect(() => {
+    if (!autoResumeRequest || sending || !authSession) return
+    if (conversationId !== autoResumeRequest.conversationId) return
+    const nextText = autoResumeRequest.text
+    setAutoResumeRequest(null)
+    runSubmission(nextText)
+  }, [autoResumeRequest, authSession, conversationId, sending])
 
   const startStepUp = async () => {
     if (!conversationId || !tier?.verification) return
@@ -1210,15 +1297,20 @@ export default function CustomerChat() {
         {loginRequired && (
           verifyModalOpen ? (
             <VerificationModal
-              title="Perlu masuk akun (Tier 2)"
-              subtitle="Status order, saldo, dan transaksi hanya dapat dibuka setelah Anda masuk. Mode tamu hanya menjawab informasi publik."
+              title={effectiveTier >= 3 ? 'Perlu masuk akun terlebih dahulu (Tier 3)' : 'Perlu masuk akun (Tier 2)'}
+              subtitle={effectiveTier >= 3
+                ? 'Tindakan sensitif seperti pemblokiran kartu memerlukan login akun terlebih dahulu sebelum verifikasi OTP dan persetujuan.'
+                : 'Status order, saldo, dan transaksi hanya dapat dibuka setelah Anda masuk. Mode tamu hanya menjawab informasi publik.'}
               onClose={closeVerificationModal}
             >
               <section className="chat-stepup-card" aria-labelledby="chat-login-required-title">
-                <h4 id="chat-login-required-title">Akses Informasi Pribadi</h4>
+                <h4 id="chat-login-required-title">
+                  {effectiveTier >= 3 ? 'Langkah 1 · Masuk ke Akun Anda' : 'Akses Informasi Pribadi'}
+                </h4>
                 <p>
-                  Masuk ke akun terdaftar Anda untuk melanjutkan permintaan ini. Percakapan mode tamu
-                  saat ini akan otomatis ditautkan ke akun Anda setelah berhasil masuk.
+                  {effectiveTier >= 3
+                    ? 'Masuk ke akun terdaftar Anda terlebih dahulu. Setelah berhasil masuk, percakapan tamu ini otomatis ditautkan dan Anda dapat melanjutkan ke verifikasi OTP.'
+                    : 'Masuk ke akun terdaftar Anda untuk melanjutkan permintaan ini. Percakapan mode tamu saat ini akan otomatis ditautkan ke akun Anda setelah berhasil masuk.'}
                 </p>
                 <div className="chat-stepup-actions">
                   <button
@@ -1241,8 +1333,12 @@ export default function CustomerChat() {
           ) : (
             <div className="chat-verification-bar chat-verification-bar-login" role="status">
               <div className="chat-verification-bar-text">
-                <strong>Perlu masuk akun (Tier 2)</strong>
-                <span>Status order, saldo, dan transaksi hanya tersedia setelah Anda masuk.</span>
+                <strong>{effectiveTier >= 3 ? 'Perlu masuk akun (Tier 3)' : 'Perlu masuk akun (Tier 2)'}</strong>
+                <span>
+                  {effectiveTier >= 3
+                    ? 'Masuk ke akun Anda terlebih dahulu sebelum melanjutkan verifikasi OTP.'
+                    : 'Status order, saldo, dan transaksi hanya tersedia setelah Anda masuk.'}
+                </span>
               </div>
               <button
                 type="button"
