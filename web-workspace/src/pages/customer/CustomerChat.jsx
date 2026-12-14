@@ -1600,19 +1600,19 @@ export default function CustomerChat() {
               <span>✦</span>
               <i />
             </div>
-            <p className="eyebrow" style={{ color: 'var(--electric-blue)' }}>ASISTEN RESMI NEXORA</p>
+            <p className="eyebrow" style={{ color: 'var(--electric-blue)' }}>ASISTEN RESMI NUSANTARA PRIMA BANK (NPB)</p>
             <h2 style={{ fontSize: '20px', fontWeight: 600, margin: '8px 0 12px', color: 'var(--ink)' }}>
               Ada yang bisa kami bantu hari ini?
             </h2>
             <p style={{ maxWidth: '480px', margin: '0 auto 20px', fontSize: '13px', color: 'var(--muted)', lineHeight: 1.6 }}>
-              Tanyakan seputar produk cloud, infrastruktur, jam operasional, atau kendala teknis.
+              Tanyakan seputar produk tabungan, transfer BI-FAST, kartu debit/kredit, jam operasional cabang, atau kendala transaksi NPB.
               Anda dapat mulai tanpa login untuk informasi publik; data akun memerlukan verifikasi bertingkat.
             </p>
             <div className="chat-quick-prompts" aria-label="Saran pertanyaan cepat">
               {[
-                'Layanan cloud apa saja yang tersedia di NEXORA?',
-                'Berapa daftar harga dan spesifikasi server Compute?',
-                'Jam operasional customer support?',
+                'Produk tabungan apa saja yang tersedia di Nusantara Prima Bank?',
+                'Bagaimana cara tarik tunai tanpa kartu di ATM NPB?',
+                'Berapa biaya transfer BI-FAST dan jam operasional cabang NPB?',
                 'Saya ingin berbicara langsung dengan petugas manusia.'
               ].map((prompt) => (
                 <button

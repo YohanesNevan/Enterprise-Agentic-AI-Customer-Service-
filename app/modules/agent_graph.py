@@ -307,7 +307,7 @@ def _llm_rewrite_kb_query(text: str, kb_titles: list[str]) -> str | None:
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=5000))
+        client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=8000))
         titles_bullet = "\n".join(f"- {t}" for t in kb_titles[:25])
         prompt = (
             "Anda adalah sistem ekstraksi kata kunci pencarian Knowledge Base bank.\n"
@@ -525,8 +525,8 @@ def _format_clarification_question(intent_code: str, text: str = "") -> str:
             "atau ingin memeriksa status laporan keluhan sebelumnya?"
         ),
         "INFO_PRODUCT_POLICY": (
-            "Bisa tolong perjelas informasi layanan yang Anda butuhkan? "
-            "Kami dapat membantu menjelaskan produk cloud server, basis data, atau jam operasional layanan."
+            "Bisa tolong perjelas informasi layanan Nusantara Prima Bank (NPB) yang Anda butuhkan? "
+            "Kami dapat membantu menjelaskan produk tabungan, tarif & limit transaksi, layanan NPB Mobile, atau jam operasional cabang."
         ),
     }
     return clarification_map.get(
@@ -854,7 +854,7 @@ def llm_node(state: AgentState) -> dict[str, Any]:
     cls = state["intent"]
 
     source_inputs = []
-    for source in results[:3]:
+    for source in results[:5]:
         source_id = (
             f"knowledge:{source.get('article_id')}:{source.get('version_id')}:{source.get('passage_ref')}"
             if source.get("source_type") == "article"
@@ -912,7 +912,18 @@ def llm_node(state: AgentState) -> dict[str, Any]:
         raw_text = (source_inputs[0]["text"] or "").strip() if source_inputs else ""
         if raw_text:
             content_body = _reflow_document_text(raw_text)
-            content_snippet = content_body if len(content_body) <= 1200 else content_body[:1197] + "..."
+            # Clean leading mid-word/mid-sentence chunk overlap fragment (e.g. "ang: Senin-Jumat...")
+            if content_body and content_body[0].islower():
+                split_nl = content_body.find("\n")
+                split_dot = content_body.find(". ")
+                cut_at = split_nl if (0 < split_nl < 160) else (split_dot + 2 if 0 < split_dot < 160 else -1)
+                if cut_at > 0 and len(content_body[cut_at:].strip()) >= 80:
+                    content_body = content_body[cut_at:].strip()
+            if len(content_body) <= 1200:
+                content_snippet = content_body
+            else:
+                trimmed = content_body[:1197].rsplit(" ", 1)[0].rstrip(" ,;:-")
+                content_snippet = f"{trimmed}..."
 
             # Guardrail anti-leak: Cegah dokumen panduan internal / rule bot terbongkar ke customer
             is_internal_guide = bool(

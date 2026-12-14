@@ -50,11 +50,35 @@ ALLOWED_VERSION_TRANSITIONS: dict[str, set[str]] = {
 }
 _logger = logging.getLogger("eaics.knowledge")
 _logger.setLevel(logging.INFO)
-_SEARCH_STOPWORDS = {"apa", "itu", "yang", "harus", "saya", "lakukan", "jika", "di", "ke", "dari", "dan", "atau", "untuk", "dengan", "pada", "ini", "kepada", "the", "what", "is", "how", "do", "i", "if", "my", "in", "of", "a", "an", "berapa", "bolehkah", "apakah", "jelaskan", "jelasin", "dong", "sih", "deh", "ya", "kan", "ceritakan", "ceritain", "sebutkan", "sebutin", "tolong", "beritahu", "kasih", "tahu", "tau", "info", "informasi", "mengenai", "tentang", "soal", "mohon"}
+_SEARCH_STOPWORDS = {
+    "apa", "itu", "yang", "harus", "saya", "lakukan", "jika", "di", "ke", "dari", "dan", "atau",
+    "untuk", "dengan", "pada", "ini", "kepada", "the", "what", "is", "how", "do", "i", "if",
+    "my", "in", "of", "a", "an", "berapa", "bolehkah", "apakah", "jelaskan", "jelasin", "dong",
+    "sih", "deh", "ya", "kan", "ceritakan", "ceritain", "sebutkan", "sebutin", "tolong",
+    "beritahu", "kasih", "tahu", "tau", "info", "informasi", "mengenai", "tentang", "soal",
+    "mohon", "saja", "tersedia", "bagaimana", "gimana", "bisa", "mau", "ingin", "ada", "sudah",
+    "belum", "kalau", "kalo", "anda", "kita", "kami", "adalah", "seperti", "kenapa", "mengapa",
+    "dimana", "kapan", "siapa", "mana", "boleh",
+}
+_LOW_SIGNAL_TERMS = {
+    "layanan", "produk", "bank", "npb", "nasabah", "bantuan", "akun", "fitur", "sistem", "resmi", "daftar",
+}
+
+def _normalize_id_token(word: str) -> str:
+    if len(word) >= 6 and word.endswith("nya"):
+        return word[:-3]
+    if len(word) >= 6 and word.endswith(("lah", "kah")):
+        return word[:-3]
+    return word
+
 
 def _search_terms(value: str) -> list[str]:
-    return [word for word in re.findall(r"[\w]+", value.casefold(), flags=re.UNICODE)
-            if len(word) > 1 and word not in _SEARCH_STOPWORDS]
+    out: list[str] = []
+    for raw in re.findall(r"[\w]+", value.casefold(), flags=re.UNICODE):
+        word = _normalize_id_token(raw)
+        if len(word) > 1 and word not in _SEARCH_STOPWORDS:
+            out.append(word)
+    return out
 
 def _now(): return datetime.datetime.now(datetime.timezone.utc)
 
@@ -988,11 +1012,25 @@ def _hybrid_match_score(query_terms: list[str], q_vec: list[float], text: str, t
     lexical = hits / max(1, len(query_terms)) if query_terms else 0.0
     doc_vec = _embed_text(f"{title}\n{text}" if title else text)
     vec_score = _cosine_similarity(q_vec, doc_vec)
-    lexical_ok = hits >= 1 and (lexical >= 0.20 or hits >= len(query_terms) * 0.3 or hits >= 2)
-    semantic_ok = vec_score >= 0.42
+    specific_terms = [w for w in query_terms if w not in _LOW_SIGNAL_TERMS]
+    specific_hits = sum(1 for w in specific_terms if w in body or w in title_terms)
+    specific_ratio = (specific_hits / len(specific_terms)) if specific_terms else lexical
+    if specific_terms and specific_hits == 0:
+        # Prevent false-positive matches when only generic words (e.g. "layanan", "produk")
+        # overlap while zero distinctive terms from the user's question appear in the chunk.
+        lexical_ok = False
+        semantic_ok = vec_score >= 0.65
+    else:
+        lexical_ok = hits >= 1 and (lexical >= 0.20 or hits >= len(query_terms) * 0.3 or hits >= 2)
+        semantic_ok = vec_score >= 0.50
     if not (lexical_ok or semantic_ok):
         return 0.0, vec_score
-    hybrid = (0.65 * lexical + 0.35 * vec_score) if lexical_ok else vec_score
+    if lexical_ok:
+        hybrid = 0.55 * lexical + 0.20 * specific_ratio + 0.25 * vec_score
+    else:
+        # Keep pure-semantic fallback strictly below strong lexical matches so
+        # zero-keyword chunks cannot outrank chunks containing exact query terms.
+        hybrid = 0.55 * vec_score
     return min(1.0, hybrid), vec_score
 
 def search_chunks(db: Session, query: str, tenant_id: str, limit: int = 5,
