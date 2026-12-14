@@ -161,7 +161,10 @@ def classify(text: str, conversation_id: str, corr: str = "COR-?") -> dict:
                                    "di mana ", "dimana ", "mengapa ", "mengapa?", "kenapa ",
                                    "kenapa?", "jelaskan ", "maksudnya ", "what ", "how ",
                                    "where ", "why "))
-                     or any(p in t for p in ("apa itu ", "apa yang harus saya lakukan", "bagaimana bisa "))
+                     or any(p in t for p in (
+                         "apa itu ", "apa saja", "apa yang harus saya lakukan",
+                         "bagaimana bisa ", "bagaimana cara", "berapa biaya", "berapa limit",
+                     ))
                      or _info_request_phrase(t)
                      or reverse_what_question or generic_question)
     forced_intents = {"CMP_FRAUD_SUSPICION", "CMP_STAFF_CONDUCT"}
