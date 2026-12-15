@@ -205,3 +205,88 @@ def test_kb_aware_llm_query_rewriting_resolves_unforeseen_slang(monkeypatch):
         assert "reply" in result and len(result["reply"]) > 0
     finally:
         db.close()
+
+
+def test_greeting_prefixed_apa_itu_npb_retrieves_bank_profile_not_internet_banking():
+    """Verify 'halo, apa itu npb?' ignores greeting filler and ranks bank profile above NPB Online."""
+    from app.modules import knowledge as KmSvc
+
+    db = SessionLocal()
+    try:
+        tid = "TNT-HALO-NPB"
+        profile_doc = (
+            "# Nusantara Prima Bank (NPB) - Profil dan Kontak\n\n"
+            "## Profil Bank\n"
+            "Nusantara Prima Bank (NPB) adalah bank umum konvensional fiktif yang menyediakan "
+            "layanan transaksi, simpanan, pembiayaan, dan layanan digital bagi nasabah individu.\n\n"
+            "## Visi dan Misi\n"
+            "Visi: Menjadi bank simulasi yang mudah diakses, aman, dan terpercaya.\n"
+        ).encode("utf-8")
+        internet_banking_doc = (
+            "# NPB Online Internet Banking dan Soft Token\n\n"
+            "NPB Online adalah layanan internet banking resmi NPB.\n"
+            "## 2. Registrasi dan Aktivasi NPB Online\n"
+            "- Memiliki rekening tabungan NPB aktif.\n"
+            "- Buka situs resmi https://npb-bank.example untuk registrasi NPB Online.\n"
+        ).encode("utf-8")
+
+        assert KmSvc.ingest_document(
+            db, internet_banking_doc, "17_npb_online_internet_banking_dan_token.md",
+            {"tenant_id": tid, "actor_id": "KM-TEST", "actor_type": "HUMAN"},
+            "CORR-ING-IB", tenant_id=tid,
+        )["status"] == "ready"
+        assert KmSvc.ingest_document(
+            db, profile_doc, "01_profil_dan_kontak_bank.md",
+            {"tenant_id": tid, "actor_id": "KM-TEST", "actor_type": "HUMAN"},
+            "CORR-ING-PR", tenant_id=tid,
+        )["status"] == "ready"
+
+        conv = ingest(db, "WEB_CHAT", "customer-handle", "halo, apa itu npb?", claimed_customer_id="cust-npb", tenant=tid)
+        result = run_turn_langgraph(
+            db=db,
+            conv_id=conv["conversation_id"],
+            text="halo, apa itu npb?",
+            corr="CORR-TEST-HALO-NPB",
+            tenant_id=tid,
+        )
+
+        assert result.get("handoff") is False
+        citations = result.get("citations") or []
+        assert len(citations) >= 1
+        assert citations[0].get("original_filename") == "01_profil_dan_kontak_bank.md"
+        assert "Nusantara Prima Bank" in result.get("reply", "")
+    finally:
+        db.close()
+
+
+def test_extractive_fallback_strips_leading_stray_punctuation():
+    """Verify extractive fallback strips stray leading punctuation (e.g. ')') from chunk overlap."""
+    from app.modules.agent_graph import llm_node
+
+    db = SessionLocal()
+    try:
+        tid = "TNT-STRAY-PUNCT"
+        conv = ingest(db, "WEB_CHAT", "customer-handle", "syarat registrasi", claimed_customer_id="cust-sp", tenant=tid)
+        state = {
+            "db": db,
+            "conv_id": conv["conversation_id"],
+            "text": "syarat registrasi npb online",
+            "effective_question": "syarat registrasi npb online",
+            "corr": "CORR-STRAY",
+            "tenant_id": tid,
+            "intent": {"intent_code": "INFO_PRODUCT_POLICY", "confidence": 0.8},
+            "retrieval_results": [{
+                "source_type": "document",
+                "document_id": "KDO-TEST",
+                "version_no": 1,
+                "passage_ref": "chunk-2",
+                "body": ")\n\n## 2. Registrasi dan Aktivasi NPB Online\n- Memiliki rekening tabungan NPB aktif.",
+            }],
+            "citations": [],
+        }
+        out = llm_node(state)
+        reply = out.get("reply", "")
+        assert "Berdasarkan informasi resmi layanan kami:\n\n)" not in reply
+        assert "2. Registrasi dan Aktivasi NPB Online" in reply
+    finally:
+        db.close()

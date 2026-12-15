@@ -59,6 +59,9 @@ _SEARCH_STOPWORDS = {
     "mohon", "saja", "tersedia", "bagaimana", "gimana", "bisa", "mau", "ingin", "ada", "sudah",
     "belum", "kalau", "kalo", "anda", "kita", "kami", "adalah", "seperti", "kenapa", "mengapa",
     "dimana", "kapan", "siapa", "mana", "boleh",
+    "halo", "hallo", "helo", "hello", "hai", "hay", "hi", "hey", "selamat", "pagi", "siang",
+    "sore", "malam", "malem", "permisi", "terima", "kasih", "makasih", "thanks", "min", "kak",
+    "mas", "mbak", "pak", "bu", "nih", "tuh", "kok",
 }
 _LOW_SIGNAL_TERMS = {
     "layanan", "produk", "bank", "npb", "nasabah", "bantuan", "akun", "fitur", "sistem", "resmi", "daftar",
@@ -74,7 +77,7 @@ def _normalize_id_token(word: str) -> str:
 
 def _search_terms(value: str) -> list[str]:
     out: list[str] = []
-    for raw in re.findall(r"[\w]+", value.casefold(), flags=re.UNICODE):
+    for raw in re.findall(r"[^\W_]+", value.casefold(), flags=re.UNICODE):
         word = _normalize_id_token(raw)
         if len(word) > 1 and word not in _SEARCH_STOPWORDS:
             out.append(word)
@@ -1007,10 +1010,11 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
 def _hybrid_match_score(query_terms: list[str], q_vec: list[float], text: str, title: str = "") -> tuple[float, float]:
     """Combine lexical term overlap with semantic vector cosine similarity."""
     body = (text or "").casefold()
-    title_terms = set(_search_terms(title))
+    clean_title = re.sub(r"\.(?:md|pdf|txt|docx)$", "", title or "", flags=re.IGNORECASE)
+    title_terms = set(_search_terms(clean_title))
     hits = sum(1 for w in query_terms if w in body or w in title_terms)
     lexical = hits / max(1, len(query_terms)) if query_terms else 0.0
-    doc_vec = _embed_text(f"{title}\n{text}" if title else text)
+    doc_vec = _embed_text(f"{clean_title}\n{text}" if clean_title else text)
     vec_score = _cosine_similarity(q_vec, doc_vec)
     specific_terms = [w for w in query_terms if w not in _LOW_SIGNAL_TERMS]
     specific_hits = sum(1 for w in specific_terms if w in body or w in title_terms)
@@ -1026,7 +1030,10 @@ def _hybrid_match_score(query_terms: list[str], q_vec: list[float], text: str, t
     if not (lexical_ok or semantic_ok):
         return 0.0, vec_score
     if lexical_ok:
-        hybrid = 0.55 * lexical + 0.20 * specific_ratio + 0.25 * vec_score
+        title_target = specific_terms or query_terms
+        title_hits = sum(1 for w in title_target if w in title_terms)
+        title_boost = 0.12 * (title_hits / max(1, len(title_target))) if title_target else 0.0
+        hybrid = 0.55 * lexical + 0.20 * specific_ratio + 0.25 * vec_score + title_boost
     else:
         # Keep pure-semantic fallback strictly below strong lexical matches so
         # zero-keyword chunks cannot outrank chunks containing exact query terms.

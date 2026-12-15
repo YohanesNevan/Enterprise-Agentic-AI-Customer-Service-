@@ -223,9 +223,18 @@ _ID_STOPWORDS = {
 }
 
 _QUERY_SYNONYMS: list[tuple[str, str]] = [
-    (r"\b(?:perusahaan|instansi|kantor|bank\s+apa|siapa\s+kalian|tentang\s+kalian|tentang\s+kami|profil)\b", "profil bank sejarah visi misi kontak layanan"),
+    (r"\b(?:apa\s+itu\s+(?:npb|bank\s+ini|nusantara\s+prima)|(?:npb|nusantara\s+prima)\s+itu\s+apa|tentang\s+npb|mengenal\s+npb|profil\s+npb|perusahaan|instansi|kantor|bank\s+apa|siapa\s+kalian|tentang\s+kalian|tentang\s+kami|profil)\b", "profil bank nusantara prima sejarah visi misi kontak layanan"),
     (r"\b(?:hubungi|kontak|call\s+center|alamat|jam\s+buka|jam\s+kerja|operasional|cabang)\b", "kontak call center email jam operasional cabang"),
     (r"\b(?:produk|tabungan|deposito|pinjaman|kredit|rekening|buka\s+rekening)\b", "produk layanan tabungan deposito kredit syarat rekening"),
+    (r"\b(?:bi[\s-]?fast|skn|rtgs|valas|transfer\s+antar\s*bank)\b", "transfer bifast skn rtgs valas biaya limit"),
+    (r"\b(?:qris|virtual\s+account|\bva\b|tagihan|top\s*up|ewallet|e-wallet)\b", "pembayaran qris virtual account tagihan topup"),
+    (r"\b(?:kartu\s+kredit|cicilan|poin\s+reward|tagihan\s+kartu)\b", "kartu kredit cicilan tagihan poin bunga"),
+    (r"\b(?:kpr|pinjaman\s+personal|angsuran|kredit\s+rumah)\b", "kpr pinjaman personal angsuran syarat tenor"),
+    (r"\b(?:dormant|rekening\s+pasif|tutup\s+rekening|penutupan\s+rekening|pembukaan\s+rekening)\b", "pembukaan penutupan rekening dormant pasif aktivasi"),
+    (r"\b(?:npb\s+online|internet\s+banking|soft\s+token|m-token)\b", "npb online internet banking token registrasi aktivasi"),
+    (r"\b(?:tarik\s+tunai|setor\s+tunai|tanpa\s+kartu|cardless)\b", "atm tarik setor tunai tanpa kartu kode"),
+    (r"\b(?:ahli\s+waris|prioritas|nasabah\s+prioritas)\b", "layanan prioritas cabang ahli waris syarat"),
+    (r"\b(?:rekening\s+koran|mutasi|surat\s+referensi|e-statement)\b", "rekening koran mutasi surat referensi dokumen"),
     (r"\b(?:salah\s+transfer|salah\s+kirim|salah\s+rekening|salah\s+nominal)\b", "salah transfer pengaduan rekening tujuan verifikasi"),
     (r"\b(?:kepotong|terpotong|dobel|ganda|double|salah\s+potong|terdebet)\b", "salah debet sengketa transaksi refund pengembalian"),
     (r"\b(?:gagal|pending|macet|error|eror|lemot|crash|keluar\s+sendiri|blank|loading)\b", "gangguan layanan kendala teknis troubleshooting"),
@@ -682,7 +691,24 @@ def rag_node(state: AgentState) -> dict[str, Any]:
     retrieval_query = text
 
     try:
+        # Proactively expand broad/generic queries (e.g. "halo, apa itu npb?") whose
+        # extracted search terms contain only low-signal words like "npb" or "bank"
+        # so retrieval doesn't tie arbitrarily across every document mentioning the bank name.
+        raw_terms = KmSvc._search_terms(retrieval_query)
+        has_specific_terms = any(w not in KmSvc._LOW_SIGNAL_TERMS for w in raw_terms)
+        if not has_specific_terms:
+            proactive_expanded = _expand_retrieval_query(text)
+            if proactive_expanded and proactive_expanded != retrieval_query.casefold().strip():
+                expanded_terms = KmSvc._search_terms(proactive_expanded)
+                if any(w not in KmSvc._LOW_SIGNAL_TERMS for w in expanded_terms):
+                    retrieval_query = proactive_expanded
+
         r = KmSvc.search(db, retrieval_query, language="id", corr=corr, tenant_id=tenant_id)
+        if r.get("zero_result") and retrieval_query != text:
+            r_orig = KmSvc.search(db, text, language="id", corr=corr, tenant_id=tenant_id)
+            if not r_orig.get("zero_result"):
+                retrieval_query = text
+                r = r_orig
         if r.get("zero_result"):
             expanded = _expand_retrieval_query(text)
             if expanded and expanded != retrieval_query.casefold().strip():
@@ -912,7 +938,9 @@ def llm_node(state: AgentState) -> dict[str, Any]:
         raw_text = (source_inputs[0]["text"] or "").strip() if source_inputs else ""
         if raw_text:
             content_body = _reflow_document_text(raw_text)
-            # Clean leading mid-word/mid-sentence chunk overlap fragment (e.g. "ang: Senin-Jumat...")
+            # Clean leading mid-word/mid-sentence/punctuation chunk overlap fragment
+            # (e.g. "ang: Senin-Jumat..." or ")\n\n2. Registrasi...")
+            content_body = re.sub(r"^[)\]},.;:!?—–]+\s*", "", content_body).strip()
             if content_body and content_body[0].islower():
                 split_nl = content_body.find("\n")
                 split_dot = content_body.find(". ")
