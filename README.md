@@ -21,7 +21,7 @@ Berbeda dari chatbot tanya-jawab biasa, EAICS menggabungkan **orkestrasi keputus
 | **Live REST API & Swagger Docs** | https://eaics-backend-api.vercel.app/docs |
 | **Cloud Database** | Neon PostgreSQL 16 (AWS Singapore `ap-southeast-1`, 34 tabel) |
 | **Kelompok / Tim** | **Kelompok A (`enagent-1`)** — Capstone UKDW × V-TEKI |
-| **Anggota Tim** | • **Yohanes Nevan** ([@YohanesNevan](https://github.com/YohanesNevan))<br>• **Andriano** ([@EmperorGinzz01](https://github.com/EmperorGinzz01) / [@EchoGinDev](https://github.com/EchoGinDev))<br>• **Efrant Emmanuel G.** ([@EfrantEmmanuelG](https://github.com/EfrantEmmanuelG)) |
+| **Anggota Tim** | • **Yohanes Nevan** ([@YohanesNevan](https://github.com/YohanesNevan))<br>• **Andriano** ([@EchoGinDev](https://github.com/EchoGinDev))<br>• **Efrant Emmanuel G.** ([@EfrantEmmanuelG](https://github.com/EfrantEmmanuelG)) |
 
 ---
 
